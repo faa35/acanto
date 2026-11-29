@@ -1,30 +1,138 @@
-/* Original react-grid-layout container (home + projects pages) */
+/* ------------------------------------------------------------------ */
+/* Home page grid (like the old site). Every card shows at every size: */
+/* 4 square columns on desktop, 3 on tablets / small laptops,          */
+/* 2 on phones.                                                        */
+/* ------------------------------------------------------------------ */
 
-.container {
-  max-width: 1300px;
-  position: relative;
-  margin: 140px auto 0 auto;
+.homeWrap {
+  container-type: inline-size;
+}
 
-  @media (max-width: 1200px) {
-    max-width: 1000px;
+.home {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* square cells (never shorter than 256px so the Discord card fits) */
+  grid-auto-rows: max(256px, calc((100cqw - 48px) / 4));
+  grid-template-areas:
+    "about   about   resume  empty1"
+    "discord map     map     empty1"
+    "empty2  spotify spotify linkedin"
+    "empty2  github  tools   instagram";
+
+  /* tablets / small laptops: the bug garden stays tall, the crowd clock becomes a 2x2 block */
+  @media (max-width: 1279px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: max(256px, calc((100cqw - 32px) / 3));
+    grid-template-areas:
+      "about   about   resume"
+      "discord map     map"
+      "empty1  spotify spotify"
+      "empty1  github  linkedin"
+      "empty2  empty2  tools"
+      "empty2  empty2  instagram";
   }
 
-  @media (max-width: 799px) {
-    max-width: 575px;
-    margin-top: 70px;
-  }
-
-  @media (max-width: 374px) {
-    margin-top: 70px;
+  /* phones: wide cards take the full width, the small socials pair up */
+  @media (max-width: 699px) {
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    grid-template-areas:
+      "about    about"
+      "resume   resume"
+      "discord  discord"
+      "map      map"
+      "empty1   empty1"
+      "spotify  spotify"
+      "github   tools"
+      "linkedin instagram"
+      "empty2   empty2";
   }
 }
 
-.itemGrab {
-  overflow: hidden;
-  border-radius: 28px;
-  user-select: none;
+.tile {
+  min-width: 0;
+  min-height: 0;
+
+  /* phones: rows size to these heights (several cards lay themselves out from their box size) */
+  @media (max-width: 699px) {
+    min-height: 168px;
+
+    /* same height as on desktop: name, bio and both buttons */
+    &[data-area="about"] {
+      min-height: 256px;
+    }
+    &[data-area="resume"] {
+      min-height: 140px;
+    }
+    &[data-area="discord"],
+    &[data-area="map"] {
+      min-height: 260px;
+    }
+    /* bug garden: room for the spider's string, the caption and the ground line */
+    &[data-area="empty1"] {
+      min-height: 300px;
+    }
+    &[data-area="spotify"] {
+      min-height: 400px;
+    }
+    /* crowd clock: one wide line of digits */
+    &[data-area="empty2"] {
+      min-height: 240px;
+    }
+  }
 }
 
-.item {
-  transition: 1.25s ease;
+/* ------------------------------------------------------------------ */
+/* Projects page: same width and top edge as the home grid. Every      */
+/* project is the same big square tile (2 per row on desktop, the size */
+/* of a 2x2 block on the home grid; 1 per row on phones), then a        */
+/* full-width "More on GitHub" strip.                                  */
+/* ------------------------------------------------------------------ */
+
+.projects {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  > .tile {
+    aspect-ratio: 1 / 1;
+  }
+
+  > .more {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    min-height: 136px;
+  }
+
+  @media (max-width: 699px) {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+
+    /* phones: tiles take their natural height (screenshot + name + tags) */
+    > .tile {
+      aspect-ratio: auto;
+      min-height: 0;
+    }
+
+    > .more {
+      min-height: 128px;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Beyond the Code page: same width and top edge as the home grid,     */
+/* one wide card per non-technical project.                           */
+/* ------------------------------------------------------------------ */
+
+.beyond {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (max-width: 699px) {
+    gap: 12px;
+  }
 }

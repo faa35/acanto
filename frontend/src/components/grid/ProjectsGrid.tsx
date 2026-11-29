@@ -1,189 +1,63 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import cn from "classnames";
+import { useTheme } from "next-themes";
 import styles from "./grid.module.scss";
-import {
-  WidthProvider,
-	ResponsiveGridLayout as Responsive,
-} from "react-grid-layout-next";
-import { heights, layouts } from "@/data";
-import ThemeToggle from "../theme-toggle";
 import BlurFade from "../magic-ui/blur-fade";
-import {
-	// ProjectCard,
-	NavBarCard,
-	ML_NN_Card,
-	JourneyGenie_Card,
-	FriendsBook_Card,
-	JourneyGeniev2_Card,
-	Portfolio_Card,
-	Hashmap_Card,
-	Search_Card,
-	Tictactoe_Card,
-	Footer,
-	AiChatButton,
+import { ProjectTile, MoreProjectsTile } from "@/components/cards";
+import { PROJECTS } from "@/data/projects";
+import { BITBUG_NIGHT, PERCH, loadPiixpal } from "@/lib/piixpal";
 
-} from "@/components/cards";
+/**
+ * /projects: same width and top edge as the home grid. Every project gets the same big
+ * square tile (two per row on desktop, one per row on phones), followed by a full-width
+ * "More on GitHub" strip. (Non-technical work lives on /beyond-the-code.)
+ * Pip, a little piixpal bird, perches on the screenshot frames ([data-perch]); hover the card it's
+ * sitting on and it flies to the next or previous card, so you can chase it to the last project.
+ * Bitbug, an (amber) piixpal beetle, crawls along the letters of the "More on GitHub" title
+ * ([data-bug-home]): it hops across the spaces, runs off when your cursor gets close and flips
+ * over when poked. A bug on GitHub, the strip's "1 open issue". On the dark theme it switches to a
+ * night version whose legs and antennae are light, so its whole body shows.
+ */
+const ProjectsGrid = () => {
+  const [palsReady, setPalsReady] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const bug = resolvedTheme === "dark" ? BITBUG_NIGHT : "bitbug";
 
-const ResponsiveGridLayout = WidthProvider(Responsive);
+  useEffect(() => {
+    let cancelled = false;
+    loadPiixpal("pip", "bitbug")
+      .then(() => !cancelled && setPalsReady(true))
+      .catch((error) => console.error("Could not load piixpal:", error));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-const Grid = () => {
-	const [height, setHeight] = useState(280);
-	const [isMounted, setMounted] = useState(false);
-
-	useEffect(() => {
-		setTimeout(() => {
-			setMounted(true);
-		}, 500);
-	}, []);
-
-	return (
-		<div className={styles.container}>
-			<NavBarCard />
-			<AiChatButton />
-			<ResponsiveGridLayout
-				useCSSTransforms
-				className={styles.layout}
-				layouts={layouts.projects} // we are using projects from the 
-				//D:\Fall 24\my website\personalweb\frontend\src\data\index.tsx file
-
-				breakpoints={{
-					lg: 1199,
-					md: 799,
-					sm: 374,
-				}}
-				cols={{
-					lg: 12,
-					md: 10,
-					sm: 4,
-				}}
-				isDraggable={false}
-				rowHeight={height}
-				margin={[16, 16]} // Horizontal and vertical margin here
-				onBreakpointChange={(breakpoint: any) => {
-					setHeight(heights[breakpoint])
-				}}
-				
-			>
-
-		        {/* <div
-					key="project-card"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.40}>
-						<ProjectCard />
-					</BlurFade>
-				</div> */}
-
-				<div
-					key="journey-geniev2"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.55}>
-						<JourneyGeniev2_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="theme-toggle-2"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.55}>
-						<ThemeToggle compact />
-					</BlurFade>
-				</div>
-
-				<div
-					key="journey-genie"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.60}>
-						<JourneyGenie_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="ml-nn"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.65}>
-						<ML_NN_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="friendsbook"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.70}>
-						<FriendsBook_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="portfolio"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.75}>
-						<Portfolio_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="hashmap"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.75}>
-						<Hashmap_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="search"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.75}>
-						<Search_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="tictactoe"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.75}>
-						<Tictactoe_Card />
-					</BlurFade>
-				</div>
-
-			</ResponsiveGridLayout>
-			<Footer />
-		</div>
-	);
+  return (
+    <div className={styles.homeWrap}>
+      <main className={styles.projects}>
+        {PROJECTS.map((p, i) => (
+          <div key={p.slug} className={styles.tile}>
+            <BlurFade delay={0.02 + i * 0.05} yOffset={20} blur="6px">
+              <ProjectTile project={p} />
+            </BlurFade>
+          </div>
+        ))}
+        <div className={`${styles.tile} ${styles.more}`}>
+          <BlurFade delay={0.02 + PROJECTS.length * 0.05} yOffset={20} blur="6px">
+            <MoreProjectsTile />
+          </BlurFade>
+        </div>
+      </main>
+      {palsReady && (
+        <>
+          <piix-pal pal="pip" on="[data-perch]" do={PERCH} />
+          <piix-pal key={bug} pal={bug} on="[data-bug-home]" hue={325} scale={2} />
+        </>
+      )}
+    </div>
+  );
 };
 
-export default Grid;
+export default ProjectsGrid;
