@@ -1,4 +1,4 @@
-# Acanto: my portfolio
+# Acanto7: my portfolio
 
 **Live:** [acanto7.vercel.app](https://acanto7.vercel.app)
 
