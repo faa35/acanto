@@ -18,7 +18,7 @@ function Tag({ children }: { children: React.ReactNode }) {
 
 /**
  * One project on /projects: the screenshot in a thin frame (muted like the album cover),
- * with the kind + name underneath. Hovering brightens the screenshot, slides the tech tags up
+ * with the name underneath. Hovering brightens the screenshot, slides the tech tags up
  * and plays the paper plane; the whole tile opens the repo.
  * `featured` = the big 2×2 tile, which always shows its tags.
  */
@@ -73,15 +73,12 @@ export default function ProjectTile({ project, featured = false }: { project: Pr
           )}
         </div>
 
-        {/* ---------- kind + name ---------- */}
+        {/* ---------- name ---------- */}
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="whitespace-nowrap text-[10px] uppercase tracking-[0.14em] text-[var(--muted)] sm:text-[11px] sm:tracking-[0.18em]">
-              {project.kind}
-            </p>
             <p
               className={cn(
-                "mt-1 font-serif leading-[1.05] text-[var(--text)]",
+                "font-serif leading-[1.05] text-[var(--text)]",
                 featured ? "text-[clamp(28px,6cqw,42px)]" : "line-clamp-2 text-[clamp(16px,8.6cqw,25px)]"
               )}
             >
