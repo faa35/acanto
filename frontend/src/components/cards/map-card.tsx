@@ -36,6 +36,8 @@ declare global {
   }
 }
 
+// Loaded from the beta channel: the 3D map works there, and unlike the alpha channel
+// Google doesn't show its "Using the alpha channel... for development purposes only" bar.
 // The Maps script must only ever be added to the page once. Adding it again
 // (React dev double-mount, or navigating Projects -> Home) re-defines its custom
 // elements and the 3D map crashes with "This page didn't load Google Maps correctly".
@@ -46,7 +48,7 @@ function loadMapsScript(key: string): Promise<void> {
   if (!mapsScriptPromise) {
     mapsScriptPromise = new Promise<void>((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&v=alpha&libraries=maps3d`;
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&v=beta&libraries=maps3d`;
       script.async = true;
       script.onload = () => resolve();
       script.onerror = () => {
@@ -92,21 +94,10 @@ const MapCard = () => {
       );
     };
 
-    const removeAlphaBanner = () => {
-      timers.push(
-        setTimeout(() => {
-          const banner = document.querySelector('.vAygCK-api-load-alpha-banner');
-          const dismissButton = banner?.querySelector('button[type="button"]') as HTMLButtonElement | null;
-          dismissButton?.click();
-        }, 1000)
-      );
-    };
-
     loadMapsScript(googleMapsApiKey)
       .then(() => {
         if (cancelled) return;
         initializeMapRotation();
-        removeAlphaBanner();
       })
       .catch((error) => console.error('Error loading Google Maps:', error));
 
