@@ -21,6 +21,7 @@
     "lucide-react": "^0.460.0",
     "next": "^14.2.16",
     "next-themes": "^0.3.0",
+    "piixpal": "0.4.0",
     "react": "^18",
     "react-dom": "^18",
     "react-fast-marquee": "^1.6.4",
