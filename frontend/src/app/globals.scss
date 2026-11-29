@@ -18,6 +18,12 @@
 
 /* ---------- design tokens ---------- */
 :root {
+  /* piixpal pals draw on their own layer: keep it under the sticky phone header (z-50) and its menu */
+  --piix-z: 40;
+  /* pals as drawn on light paper; the spider's string in a soft brown (read inside piixpal's layer, see lib/piixpal.ts) */
+  --piix-outline: none;
+  --piix-thread: #6f6458;
+
   /* light theme: warm paper (matches the old site) */
   --bg: #faf4ed;
   --bg-elevated: #f1ebe3;
@@ -57,6 +63,11 @@
 }
 
 .dark {
+  /* pals get a thin cream sticker outline so their dark outlines don't vanish; cream spider string */
+  --piix-outline: drop-shadow(1px 0 0 rgba(238, 224, 201, 0.9)) drop-shadow(-1px 0 0 rgba(238, 224, 201, 0.9))
+    drop-shadow(0 1px 0 rgba(238, 224, 201, 0.9)) drop-shadow(0 -1px 0 rgba(238, 224, 201, 0.9));
+  --piix-thread: #d9ccb8;
+
   /* dark theme: warm charcoal + cream (matches the old site) */
   --bg: #11100e;
   --bg-elevated: #1d1b19;
@@ -291,4 +302,46 @@ a {
   cursor: grabbing;
   color: #1db954;
   filter: drop-shadow(0 0 6px rgba(29, 185, 84, 0.55));
+}
+
+/* ---------- phone / tablet menu ---------- */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes menu-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- background critters (components/ambient-critters.tsx) ---------- */
+/* an invisible box the fireflies / bee hang around: by the footer at the bottom of the page on
+   phones and tablets (no empty background there), the empty part of the sidebar above the theme
+   switch on desktop */
+.ambient-host {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  width: 160px;
+  height: 150px;
+  pointer-events: none;
+
+  @media (min-width: 1024px) {
+    position: fixed;
+    left: max(32px, calc((100vw - 1360px) / 2 + 32px));
+    bottom: 112px;
+    width: 180px;
+    height: 230px;
+  }
 }

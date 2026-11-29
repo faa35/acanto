@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { FiClock, FiMapPin } from "react-icons/fi";
 import CardWrapper from "@/components/cards/card-wrapper";
 import SendmessageIcon from "@/components/lottie-ui/send-message";
+import { loadPiixpal } from "@/lib/piixpal";
 
 function useLocalTime(timeZone: string) {
   const [time, setTime] = useState<string | null>(null);
@@ -34,10 +35,23 @@ const AboutCard = () => {
   const time = useLocalTime("America/Vancouver");
   const [touchHover, setTouchHover] = useState(false);
   const [projectsHover, setProjectsHover] = useState(false);
+  const [lurkReady, setLurkReady] = useState(false);
+
+  // Lurk (piixpal) peeks over the top edge of this card; its eyes follow you from a safe distance
+  useEffect(() => {
+    let cancelled = false;
+    loadPiixpal("lurk")
+      .then(() => !cancelled && setLurkReady(true))
+      .catch((error) => console.error("Could not load piixpal:", error));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <CardWrapper>
       <div className="h-full w-full [container-type:size]">
+        {lurkReady && <piix-pal pal="lurk" at={0.86} />}
         <div className="relative flex h-full flex-col justify-center gap-4 px-6 py-5 sm:px-8">
           {/* decorative rings */}
           <div

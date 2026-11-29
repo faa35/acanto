@@ -11,8 +11,8 @@ import {
 	ResumeCard,
 	IconCard,
 	GithubCard,
-	ChatCard,
 	CrowdCard,
+	BugGardenCard,
 	ToolsCard,
 } from "@/components/cards";
 
@@ -20,10 +20,10 @@ import {
 const TILES: { area: string; delay: number; node: ReactNode }[] = [
 	{ area: "about", delay: 0.02, node: <AboutCard /> },
 	{ area: "resume", delay: 0.06, node: <ResumeCard /> },
-	{ area: "empty1", delay: 0.1, node: <CrowdCard /> },
+	{ area: "empty1", delay: 0.1, node: <BugGardenCard /> },
 	{ area: "discord", delay: 0.14, node: <DiscordCard /> },
 	{ area: "map", delay: 0.18, node: <MapCard /> },
-	{ area: "empty2", delay: 0.22, node: <ChatCard /> },
+	{ area: "empty2", delay: 0.22, node: <CrowdCard /> },
 	{ area: "spotify", delay: 0.26, node: <LastfmCard /> },
 	{ area: "linkedin", delay: 0.3, node: <IconCard title="Linkedin" link="https://www.linkedin.com/in/fardin-abdulla/" /> },
 	{ area: "github", delay: 0.34, node: <GithubCard link="https://github.com/faa35" /> },
