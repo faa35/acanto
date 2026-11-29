@@ -2,37 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FiClock, FiMapPin } from "react-icons/fi";
 import CardWrapper from "@/components/cards/card-wrapper";
 import SendmessageIcon from "@/components/lottie-ui/send-message";
 import { loadPiixpal } from "@/lib/piixpal";
 
-function useLocalTime(timeZone: string) {
-  const [time, setTime] = useState<string | null>(null);
-  useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone });
-    const tick = () => setTime(fmt.format(new Date()));
-    tick();
-    const id = setInterval(tick, 15_000);
-    return () => clearInterval(id);
-  }, [timeZone]);
-  return time;
-}
-
-function Chip({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1 text-[12px] font-medium text-[var(--muted)] backdrop-blur">
-      {children}
-    </span>
-  );
-}
-
 /**
- * Lives in the original bio box. The box is short on tablet/phone, so the
- * chips and buttons hide themselves (container queries) when there's no room.
+ * Lives in the original bio box: name, short bio and the two buttons, the same on every screen
+ * size (the buttons hide themselves with a container query if the box is ever too short).
  */
 const AboutCard = () => {
-  const time = useLocalTime("America/Vancouver");
   const [touchHover, setTouchHover] = useState(false);
   const [projectsHover, setProjectsHover] = useState(false);
   const [lurkReady, setLurkReady] = useState(false);
@@ -62,20 +40,6 @@ const AboutCard = () => {
             aria-hidden
             className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 animate-[spin_40s_linear_infinite] rounded-full border border-dashed border-[var(--border)] opacity-70"
           />
-
-          <div className="relative flex flex-wrap items-center gap-2 [@container(max-height:280px)]:hidden">
-            <Chip>
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-emerald-400" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              <FiMapPin className="h-3.5 w-3.5" /> Burnaby, BC
-            </Chip>
-            <Chip>
-              <FiClock className="h-3.5 w-3.5" />
-              <span className="tabular-nums">{time ?? "--:--"}</span> local
-            </Chip>
-          </div>
 
           <div className="relative">
             <h1 className="font-silka text-[34px] font-medium leading-[0.95] tracking-[-0.03em] text-[var(--text)] sm:text-[46px]">

@@ -59,8 +59,9 @@
   @media (max-width: 699px) {
     min-height: 168px;
 
+    /* same height as on desktop: name, bio and both buttons */
     &[data-area="about"] {
-      min-height: 340px;
+      min-height: 256px;
     }
     &[data-area="resume"] {
       min-height: 140px;
