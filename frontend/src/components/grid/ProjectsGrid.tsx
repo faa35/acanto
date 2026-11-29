@@ -6,33 +6,23 @@ import { ProjectTile, MoreProjectsTile } from "@/components/cards";
 import { PROJECTS } from "@/data/projects";
 
 /**
- * /projects: same grid as the home page (same columns, square cells, gaps and top edge).
- * The featured project takes a 2×2 tile, the rest are single squares, and the last tile
- * links to the rest of GitHub, so everything fits in about one screen.
+ * /projects: same width and top edge as the home grid. Every project gets the same big
+ * square tile (two per row on desktop, one per row on phones), followed by a full-width
+ * "More on GitHub" strip. (Non-technical work lives on /beyond-the-code.)
  */
 const ProjectsGrid = () => {
-  const featured = PROJECTS.find((p) => p.featured);
-  const rest = PROJECTS.filter((p) => p !== featured);
-
   return (
     <div className={styles.homeWrap}>
       <main className={styles.projects}>
-        {featured && (
-          <div className={`${styles.tile} ${styles.featured}`}>
-            <BlurFade delay={0.02} yOffset={20} blur="6px">
-              <ProjectTile project={featured} featured />
-            </BlurFade>
-          </div>
-        )}
-        {rest.map((p, i) => (
+        {PROJECTS.map((p, i) => (
           <div key={p.slug} className={styles.tile}>
-            <BlurFade delay={0.06 + i * 0.04} yOffset={20} blur="6px">
+            <BlurFade delay={0.02 + i * 0.05} yOffset={20} blur="6px">
               <ProjectTile project={p} />
             </BlurFade>
           </div>
         ))}
-        <div className={styles.tile}>
-          <BlurFade delay={0.06 + rest.length * 0.04} yOffset={20} blur="6px">
+        <div className={`${styles.tile} ${styles.more}`}>
+          <BlurFade delay={0.02 + PROJECTS.length * 0.05} yOffset={20} blur="6px">
             <MoreProjectsTile />
           </BlurFade>
         </div>

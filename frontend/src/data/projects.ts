@@ -1,7 +1,6 @@
 /**
- * Projects shown on /projects. Add a project = add one entry here.
- * The first entry marked `featured` gets the big 2×2 tile; tags are in order of importance
- * (small tiles show the first three, the rest become "+N").
+ * Projects shown on /projects, in this order. Add a project = add one entry here.
+ * Tags are in order of importance (tiles show the first seven, the rest become "+N").
  */
 export interface Project {
   slug: string;
@@ -9,7 +8,6 @@ export interface Project {
   image: string;
   link: string;
   tags: string[];
-  featured?: boolean;
 }
 
 export const PROJECTS: Project[] = [
@@ -19,7 +17,6 @@ export const PROJECTS: Project[] = [
     image: "/projects/JGv2.png",
     link: "https://github.com/faa35/journey-genie-v2",
     tags: ["Java Spring Boot", "PostgreSQL", "Gemini AI 1.5 Flash", "Docker", "MockMvc, JUnit", "HTML", "CSS", "JS", "Solo developer"],
-    featured: true,
   },
   {
     slug: "portfolio",
@@ -73,3 +70,30 @@ export const PROJECTS: Project[] = [
 ];
 
 export const GITHUB_REPOS = "https://github.com/faa35?tab=repositories";
+
+/**
+ * Non-technical work shown on /beyond-the-code (research, writing, storytelling).
+ * Each one is a wide card with a short summary. `image` can be a local path or a full URL.
+ */
+export interface StoryProject {
+  slug: string;
+  name: string;
+  meta: string;
+  blurb: string;
+  image: string;
+  link: string;
+  tags: string[];
+}
+
+export const OTHER_PROJECTS: StoryProject[] = [
+  {
+    slug: "constantinople-istanbul",
+    name: "Transformation of Constantinople into Istanbul",
+    meta: "ArcGIS StoryMap · Nov 2024",
+    blurb:
+      "How the Theodosian Walls, the Hagia Sophia and shifting trade routes show people reshaping the city where Europe meets Asia, from Byzantium to Istanbul.",
+    image: "https://www.arcgis.com/sharing/rest/content/items/0b571550b7c54ea5a4ad96a2e879acf9/resources/trGDpMPPlKNwLa7kGB8Xf.jpg?w=1200",
+    link: "https://storymaps.arcgis.com/stories/0b571550b7c54ea5a4ad96a2e879acf9",
+    tags: ["ArcGIS StoryMaps", "Historical geography", "Research & writing", "Byzantine & Ottoman history"],
+  },
+];

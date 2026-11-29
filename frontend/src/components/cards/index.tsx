@@ -11,5 +11,5 @@ export { default as DiscordCard } from "./disord-card";
 export { default as TextMarqueeCard } from "./text-marquee-card";
 export { default as ChatCard } from "./chat-card";
 export { default as Footer } from "./footer";
-export { default as ProjectTile, MoreProjectsTile } from "./project-tile";
+export { default as ProjectTile, MoreProjectsTile, StoryTile } from "./project-tile";
 export { default as AiChatButton} from "./aichat";

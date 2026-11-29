@@ -9,7 +9,11 @@ import SunIcon from "./lottie-ui/sun-icon";
 import MoonIcon from "./lottie-ui/moon-icon";
 import { Footer, AiChatButton } from "@/components/cards";
 
-const LINKS = [{ href: "/projects", label: "Projects" }];
+// `short` is used in the phone top bar, where there isn't room for the full label
+const LINKS = [
+  { href: "/projects", label: "Projects", short: "Projects" },
+  { href: "/beyond-the-code", label: "Beyond the Code", short: "Beyond" },
+];
 
 /** Sun / moon switch (the same animated icons as before), used at the bottom of the sidebar. */
 function ThemeSwitch({ id }: { id: string }) {
@@ -58,12 +62,13 @@ function Brand() {
         alt=""
         className="media-muted h-7 w-7 rounded-full border-2 border-[var(--border)] object-cover"
       />
-      <span className="text-[24px] leading-none text-[var(--text)]">Siuuu</span>
+      {/* a bit smaller on narrow phones so the top bar fits Projects + Beyond + the theme switch */}
+      <span className="text-[24px] leading-none text-[var(--text)] max-[419px]:text-[20px]">Siuuu</span>
     </Link>
   );
 }
 
-function NavLinks({ className }: { className?: string }) {
+function NavLinks({ className, compact = false }: { className?: string; compact?: boolean }) {
   const pathname = usePathname();
   return (
     <nav className={className}>
@@ -74,11 +79,12 @@ function NavLinks({ className }: { className?: string }) {
             key={l.href}
             href={l.href}
             className={cn(
-              "text-[19px] leading-none transition-colors duration-300",
+              compact ? "text-[16px]" : "text-[19px]",
+              "leading-none transition-colors duration-300",
               active ? "text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]"
             )}
           >
-            {l.label}
+            {compact ? l.short : l.label}
           </Link>
         );
       })}
@@ -108,8 +114,8 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       {/* top bar (phones / small tablets) */}
       <header className="sticky top-0 z-50 -mx-4 mb-4 flex items-center justify-between border-b-2 border-[var(--border)] bg-[var(--bg)] px-4 py-3 sm:-mx-8 sm:px-8 min-[1024px]:hidden">
         <Brand />
-        <div className="flex items-center gap-5">
-          <NavLinks className="flex items-center gap-4" />
+        <div className="flex items-center gap-3">
+          <NavLinks compact className="flex items-center gap-3" />
           <ThemeSwitch id="top" />
         </div>
       </header>
