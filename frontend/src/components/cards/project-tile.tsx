@@ -137,11 +137,15 @@ export function MoreProjectsTile() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="All my repositories on GitHub"
-        className="flex h-full w-full flex-wrap items-end justify-between gap-x-6 gap-y-3 p-5 sm:p-6"
+        // extra room on top: a bug walks along the tops of the title's letters
+        className="flex h-full w-full flex-wrap items-end justify-between gap-x-6 gap-y-3 p-5 pt-9 sm:p-6 sm:pt-10"
       >
         <div>
-          <p className="text-[12px] uppercase tracking-[0.2em] text-[var(--muted)]">Archive</p>
-          <p className="mt-1 font-serif text-[32px] leading-none text-[var(--text)] sm:text-[40px]">More on GitHub</p>
+          {/* a bug crawls on this title (Bitbug, added by ProjectsGrid via [data-bug-home]): one open issue */}
+          <p data-bug-home className="font-serif text-[32px] leading-none text-[var(--text)] sm:text-[40px]">
+            More on GitHub
+          </p>
+          <p className="mt-2 text-[12px] uppercase tracking-[0.2em] text-[var(--muted)]">Archive · 1 open issue</p>
         </div>
         <span
           className={cn(

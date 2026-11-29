@@ -13,14 +13,17 @@ import { PERCH, loadPiixpal } from "@/lib/piixpal";
  * "More on GitHub" strip. (Non-technical work lives on /beyond-the-code.)
  * Pip, a little piixpal bird, perches on the screenshot frames ([data-perch]); hover the card it's
  * sitting on and it flies to the next or previous card, so you can chase it to the last project.
+ * Bitbug, an (amber) piixpal beetle, crawls along the letters of the "More on GitHub" title
+ * ([data-bug-home]): it hops across the spaces, runs off when your cursor gets close and flips
+ * over when poked. A bug on GitHub, the strip's "1 open issue".
  */
 const ProjectsGrid = () => {
-  const [pipReady, setPipReady] = useState(false);
+  const [palsReady, setPalsReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    loadPiixpal("pip")
-      .then(() => !cancelled && setPipReady(true))
+    loadPiixpal("pip", "bitbug")
+      .then(() => !cancelled && setPalsReady(true))
       .catch((error) => console.error("Could not load piixpal:", error));
     return () => {
       cancelled = true;
@@ -43,7 +46,12 @@ const ProjectsGrid = () => {
           </BlurFade>
         </div>
       </main>
-      {pipReady && <piix-pal pal="pip" on="[data-perch]" do={PERCH} />}
+      {palsReady && (
+        <>
+          <piix-pal pal="pip" on="[data-perch]" do={PERCH} />
+          <piix-pal pal="bitbug" on="[data-bug-home]" hue={325} scale={2} />
+        </>
+      )}
     </div>
   );
 };

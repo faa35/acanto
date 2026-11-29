@@ -5,18 +5,18 @@ import CardWrapper from "./card-wrapper";
 import { loadPiixpal } from "@/lib/piixpal";
 
 /**
- * A little piixpal scene for the top-right tall card (no text, just the critters).
- *  - Thread, a spider, dangles from the top edge (zips up when you reach for it);
- *  - Bitbug crawls back and forth along a ground line at the bottom (cursor-shy, flips when poked).
- * Pals draw on piixpal's own layer above the page and only catch clicks on themselves;
- * on the dark theme they get a thin cream outline (lib/piixpal.ts + globals.scss).
+ * The spider's card (top-right tall card on the home page): no text, just Thread, a piixpal spider
+ * dangling from the top edge on its string (it zips up when you reach for it). The pal draws on
+ * piixpal's own layer above the page and only catches clicks on itself; on the dark theme it gets a
+ * thin cream outline (lib/piixpal.ts + globals.scss). The beetle that used to live here now crawls
+ * on the "More on GitHub" strip on the projects page.
  */
 const BugGardenCard = () => {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    loadPiixpal("thread", "bitbug")
+    loadPiixpal("thread")
       .then(() => !cancelled && setReady(true))
       .catch((error) => console.error("Could not load piixpal:", error));
     return () => {
@@ -29,11 +29,6 @@ const BugGardenCard = () => {
       <div className="relative h-full w-full">
         {/* the spider's anchor: a zero-height strip along the top edge */}
         <div className="absolute inset-x-0 top-0 h-0">{ready && <piix-pal pal="thread" at={0.74} length={120} />}</div>
-
-        {/* ground line the beetle walks along (amber instead of lime, to match the site) */}
-        <div className="absolute inset-x-6 bottom-10 h-[2px] rounded-full bg-[var(--border)]">
-          {ready && <piix-pal pal="bitbug" edge="box" hue={325} />}
-        </div>
       </div>
     </CardWrapper>
   );
