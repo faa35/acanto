@@ -1,172 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import cn from "classnames";
 import styles from "./grid.module.scss";
-import {
-  WidthProvider,
-	ResponsiveGridLayout as Responsive,
-} from "react-grid-layout-next";
-import { heights, layouts } from "@/data";
 import BlurFade from "../magic-ui/blur-fade";
-import {
-	// ProjectCard,
-	ML_NN_Card,
-	JourneyGenie_Card,
-	FriendsBook_Card,
-	JourneyGeniev2_Card,
-	Portfolio_Card,
-	Hashmap_Card,
-	Search_Card,
-	Tictactoe_Card,
+import { ProjectTile, MoreProjectsTile } from "@/components/cards";
+import { PROJECTS } from "@/data/projects";
 
-} from "@/components/cards";
+/**
+ * /projects: same grid as the home page (same columns, square cells, gaps and top edge).
+ * The featured project takes a 2×2 tile, the rest are single squares, and the last tile
+ * links to the rest of GitHub, so everything fits in about one screen.
+ */
+const ProjectsGrid = () => {
+  const featured = PROJECTS.find((p) => p.featured);
+  const rest = PROJECTS.filter((p) => p !== featured);
 
-const ResponsiveGridLayout = WidthProvider(Responsive);
-
-const Grid = () => {
-	const [height, setHeight] = useState(280);
-	const [isMounted, setMounted] = useState(false);
-
-	useEffect(() => {
-		setTimeout(() => {
-			setMounted(true);
-		}, 500);
-	}, []);
-
-	return (
-		<div className={styles.container}>
-			<ResponsiveGridLayout
-				useCSSTransforms
-				className={styles.layout}
-				layouts={layouts.projects} // we are using projects from the 
-				//D:\Fall 24\my website\personalweb\frontend\src\data\index.tsx file
-
-				breakpoints={{
-					lg: 1199,
-					md: 799,
-					sm: 374,
-				}}
-				cols={{
-					lg: 12,
-					md: 10,
-					sm: 4,
-				}}
-				isDraggable={false}
-				rowHeight={height}
-				margin={[16, 16]} // Horizontal and vertical margin here
-				onBreakpointChange={(breakpoint: any) => {
-					setHeight(heights[breakpoint])
-				}}
-				
-			>
-
-		        {/* <div
-					key="project-card"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.40}>
-						<ProjectCard />
-					</BlurFade>
-				</div> */}
-
-				<div
-					key="journey-geniev2"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.55}>
-						<JourneyGeniev2_Card />
-					</BlurFade>
-				</div>
-
-
-				<div
-					key="journey-genie"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.60}>
-						<JourneyGenie_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="ml-nn"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.65}>
-						<ML_NN_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="friendsbook"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.70}>
-						<FriendsBook_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="portfolio"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.75}>
-						<Portfolio_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="hashmap"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.75}>
-						<Hashmap_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="search"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.75}>
-						<Search_Card />
-					</BlurFade>
-				</div>
-				<div
-					key="tictactoe"
-					className={cn(styles.itemGrab, styles.item)}
-					style={{
-						transitionDuration: isMounted ? "700ms" : "0ms"
-					}}
-        >
-					<BlurFade delay={0.75}>
-						<Tictactoe_Card />
-					</BlurFade>
-				</div>
-
-			</ResponsiveGridLayout>
-		</div>
-	);
+  return (
+    <div className={styles.homeWrap}>
+      <main className={styles.projects}>
+        {featured && (
+          <div className={`${styles.tile} ${styles.featured}`}>
+            <BlurFade delay={0.02} yOffset={20} blur="6px">
+              <ProjectTile project={featured} featured />
+            </BlurFade>
+          </div>
+        )}
+        {rest.map((p, i) => (
+          <div key={p.slug} className={styles.tile}>
+            <BlurFade delay={0.06 + i * 0.04} yOffset={20} blur="6px">
+              <ProjectTile project={p} />
+            </BlurFade>
+          </div>
+        ))}
+        <div className={styles.tile}>
+          <BlurFade delay={0.06 + rest.length * 0.04} yOffset={20} blur="6px">
+            <MoreProjectsTile />
+          </BlurFade>
+        </div>
+      </main>
+    </div>
+  );
 };
 
-export default Grid;
+export default ProjectsGrid;

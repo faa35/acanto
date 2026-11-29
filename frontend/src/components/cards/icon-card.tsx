@@ -1,6 +1,7 @@
 "use client";
 
 import cn from "classnames";
+import { PointerEvent, useEffect, useRef } from "react";
 import { IconType } from "react-icons";
 import { FaGithub, FaInstagram } from "react-icons/fa";
 import CardWrapper from "./card-wrapper";
@@ -21,7 +22,9 @@ function LinkedinLine({ className }: { className?: string }) {
 /**
  * Social boxes (same sizes as the original layout): big logo in the middle.
  * GitHub also shows a faint sheet of code when hovered.
- * LinkedIn and Instagram light up in their real brand colours, with a soft glow behind, when hovered.
+ * LinkedIn and Instagram light up in their real colours only where the cursor is near them:
+ * the part of the logo closest to the pointer glows, and the glow gets stronger the closer you are.
+ * (Touch screens: the whole logo lights up while the card is in view.)
  */
 
 type Brand = "linkedin" | "instagram" | null;
@@ -51,7 +54,7 @@ function InstagramGradient() {
 
 export type SocialName = keyof typeof SOCIALS;
 
-// GitHub's faint, tilted snippet of code that fades in under the logo (as in the drawing)
+// GitHub's tilted snippet of code that fades in under the logo (as in the drawing)
 const CODE_LINES = [
   "useEffect(() => {",
   "  if (",
@@ -76,7 +79,7 @@ function CodeSheet({ active }: { active: boolean }) {
     >
       {CODE_LINES.map((l, i) => (
         <div key={i} className="whitespace-pre">
-          {l || " "}
+          {l || " "}
         </div>
       ))}
     </div>
@@ -85,13 +88,55 @@ function CodeSheet({ active }: { active: boolean }) {
 
 const IconCard = ({ title, link }: { title: SocialName; link: string }) => {
   const { ref, active, handlers } = useActive<HTMLAnchorElement>();
+  const logoRef = useRef<HTMLSpanElement>(null);
   const s = SOCIALS[title];
+  const hover = handlers as { onPointerEnter?: () => void; onPointerLeave?: () => void };
+
+  /** cx/cy: where the light is centred (px inside the logo box), r: its radius, near: 0..1 strength */
+  const setLight = (cx: number, cy: number, r: number, near: number) => {
+    const el = logoRef.current;
+    if (!el) return;
+    el.style.setProperty("--cx", `${cx}px`);
+    el.style.setProperty("--cy", `${cy}px`);
+    el.style.setProperty("--r", `${r}px`);
+    el.style.setProperty("--near", near.toFixed(3));
+  };
+
+  const follow = (e: PointerEvent) => {
+    if (!s.brand || e.pointerType === "touch") return;
+    const el = logoRef.current;
+    if (!el) return;
+    const box = el.getBoundingClientRect();
+    const x = e.clientX - box.left;
+    const y = e.clientY - box.top;
+    // the point of the logo nearest the cursor is the part that glows
+    const nx = Math.max(0, Math.min(box.width, x));
+    const ny = Math.max(0, Math.min(box.height, y));
+    const dist = Math.hypot(x - nx, y - ny);
+    const near = Math.max(0, 1 - dist / (box.width * 0.9));
+    setLight(nx, ny, box.width * 0.7, near);
+  };
+
+  // touch screens have no cursor: light the whole logo while the card is in view
+  useEffect(() => {
+    if (!s.brand || window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const w = logoRef.current?.offsetWidth ?? 100;
+    setLight(w / 2, w / 2, w * 1.5, active ? 1 : 0);
+  }, [active, s.brand]);
 
   return (
     <CardWrapper>
       <a
         ref={ref}
-        {...handlers}
+        onPointerEnter={(e) => {
+          hover.onPointerEnter?.();
+          follow(e);
+        }}
+        onPointerMove={follow}
+        onPointerLeave={() => {
+          hover.onPointerLeave?.();
+          logoRef.current?.style.setProperty("--near", "0");
+        }}
         href={link}
         target="_blank"
         rel="noopener noreferrer"
@@ -102,19 +147,21 @@ const IconCard = ({ title, link }: { title: SocialName; link: string }) => {
 
         {s.brand === "instagram" && <InstagramGradient />}
 
-        {/* big logo, always centred */}
-        <span className={cn("absolute left-1/2 flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center text-[var(--logo)]", s.logo)}>
-          {s.brand && <span aria-hidden className={cn("brand-glow", `brand-glow-${s.brand}`, active && "is-on")} />}
-          <s.Icon className={cn("relative h-full w-full transition-opacity duration-500", s.brand && active && "opacity-0")} />
+        {/* big logo, always centred; for LinkedIn/Instagram a lit copy on top only shows near the cursor */}
+        <span
+          ref={logoRef}
+          className={cn(
+            "absolute left-1/2 flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center text-[var(--logo)]",
+            s.brand && `brand-logo brand-${s.brand}`,
+            s.logo
+          )}
+        >
+          {s.brand && <span aria-hidden className="brand-glow" />}
+          <s.Icon className={cn("relative h-full w-full", s.brand && "brand-base")} />
           {s.brand && (
-            <s.Icon
-              aria-hidden
-              className={cn(
-                "brand-icon absolute inset-0 h-full w-full transition-opacity duration-500",
-                `brand-icon-${s.brand}`,
-                active ? "opacity-100" : "opacity-0"
-              )}
-            />
+            <span aria-hidden className="brand-lit">
+              <s.Icon className="h-full w-full" />
+            </span>
           )}
         </span>
       </a>

@@ -77,20 +77,42 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Projects page (react-grid-layout)                                   */
+/* Projects page: the same grid as the home page. Featured project is  */
+/* 2x2, every other project one square, last tile links to GitHub.     */
 /* ------------------------------------------------------------------ */
 
-.container {
-  position: relative;
-  /* the grid adds its own 16px gutter; pull it flush with the sidebar layout */
-  margin: -16px -16px 0;
+.projects {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: max(256px, calc((100cqw - 48px) / 4));
+  grid-auto-flow: row dense;
+
+  @media (max-width: 1279px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: max(256px, calc((100cqw - 32px) / 3));
+  }
+
+  @media (max-width: 699px) {
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+
+    > .tile {
+      min-height: 236px;
+    }
+  }
 }
 
-.itemGrab {
-  overflow: hidden;
-  user-select: none;
-}
+.featured {
+  grid-column: span 2;
+  grid-row: span 2;
 
-.item {
-  transition: 1.25s ease;
+  @media (max-width: 699px) {
+    grid-row: span 1;
+
+    .projects > & {
+      min-height: 360px;
+    }
+  }
 }
