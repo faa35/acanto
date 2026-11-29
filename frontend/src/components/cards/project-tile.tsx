@@ -4,6 +4,7 @@ import Image from "next/image";
 import cn from "classnames";
 import { FiArrowUpRight } from "react-icons/fi";
 import CardWrapper from "./card-wrapper";
+import ContributionGraph from "./contribution-graph";
 import SendmessageIcon from "@/components/lottie-ui/send-message";
 import { useActive } from "@/lib/use-active";
 import { GITHUB_REPOS, type Project, type StoryProject } from "@/data/projects";
@@ -124,7 +125,7 @@ export function StoryTile({ story }: { story: StoryProject }) {
   );
 }
 
-/** Last tile: a full-width strip linking to everything else on GitHub. */
+/** Last tile: a full-width strip linking to everything else on GitHub, with the contribution graph. */
 export function MoreProjectsTile() {
   const { ref, active, handlers } = useActive<HTMLAnchorElement>();
 
@@ -138,24 +139,28 @@ export function MoreProjectsTile() {
         rel="noopener noreferrer"
         aria-label="All my repositories on GitHub"
         // extra room on top: a bug walks along the tops of the title's letters
-        className="flex h-full w-full flex-wrap items-end justify-between gap-x-6 gap-y-3 p-5 pt-9 sm:p-6 sm:pt-10"
+        className="flex h-full w-full flex-col gap-6 p-5 pt-9 sm:p-6 sm:pt-10"
       >
-        <div>
-          {/* a bug crawls on this title (Bitbug, added by ProjectsGrid via [data-bug-home]): one open issue */}
-          <p data-bug-home className="font-serif text-[32px] leading-none text-[var(--text)] sm:text-[40px]">
-            More on GitHub
-          </p>
-          <p className="mt-2 text-[12px] uppercase tracking-[0.2em] text-[var(--muted)]">Archive · 1 open issue</p>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            {/* a bug crawls on this title (Bitbug, added by ProjectsGrid via [data-bug-home]): one open issue */}
+            <p data-bug-home className="font-serif text-[32px] leading-none text-[var(--text)] sm:text-[40px]">
+              More on GitHub
+            </p>
+            <p className="mt-2 text-[12px] uppercase tracking-[0.2em] text-[var(--muted)]">Archive · 1 open issue</p>
+          </div>
+          <span
+            className={cn(
+              "inline-flex w-fit items-center gap-1 text-[13px] transition-colors duration-300",
+              active ? "text-[var(--text)]" : "text-[var(--muted)]"
+            )}
+          >
+            github.com/faa35
+            <FiArrowUpRight className={cn("h-4 w-4 transition-transform duration-300", active && "-translate-y-0.5 translate-x-0.5")} />
+          </span>
         </div>
-        <span
-          className={cn(
-            "inline-flex w-fit items-center gap-1 text-[13px] transition-colors duration-300",
-            active ? "text-[var(--text)]" : "text-[var(--muted)]"
-          )}
-        >
-          github.com/faa35
-          <FiArrowUpRight className={cn("h-4 w-4 transition-transform duration-300", active && "-translate-y-0.5 translate-x-0.5")} />
-        </span>
+
+        <ContributionGraph />
       </a>
     </CardWrapper>
   );
