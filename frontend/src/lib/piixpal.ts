@@ -474,11 +474,48 @@ function tintRobo(kit: any) {
   robo._siteTint = true;
 }
 
+/**
+ * Bitbug for the dark theme. Its legs and antennae are drawn in the same near-black as its outline,
+ * and its head is dark purple, so on a dark background you only see the body. This night version
+ * turns every dark pixel that isn't touching the body (the legs and antennae) cream and lifts the
+ * head to a soft lavender; the body outline and the pupils stay dark. Use pal={BITBUG_NIGHT}.
+ */
+export const BITBUG_NIGHT = "bitbug-night";
+
+function addNightBitbug(kit: any) {
+  const spec = kit?.SPRITES?.bitbug;
+  if (!spec?.frames || typeof kit.defineSprite !== "function" || kit.SPRITES[BITBUG_NIGHT]) return;
+  const BODY = new Set(["G", "g", "s", "d", "h", "w", "p"]);
+  const relight = (frame: string[]) =>
+    frame.map((row, y) =>
+      Array.from(row)
+        .map((c, x) => {
+          if (c !== "k") return c;
+          const touchesBody = [frame[y - 1]?.[x], frame[y + 1]?.[x], row[x - 1], row[x + 1]].some((n) => n && BODY.has(n));
+          return touchesBody ? "k" : "L";
+        })
+        .join("")
+    );
+  const frames: Record<string, string[][]> = {};
+  for (const clip of Object.keys(spec.frames)) frames[clip] = spec.frames[clip].map(relight);
+  kit.defineSprite(BITBUG_NIGHT, {
+    w: spec.w,
+    h: spec.h,
+    scale: spec.scale,
+    does: spec.does,
+    fps: spec.fps,
+    // (the page tints the bug amber with hue={325}; these are picked to come out cream and lavender after that)
+    palette: { ...spec.palette, L: "#e7e3c6", h: "#a597cf" },
+    frames,
+  });
+}
+
 /** The engine plus the given pals (each is a 1–4 KB file that plugs into the engine). */
 export async function loadPiixpal(...pals: PalName[]) {
   const kit = await loadPiixpalCore();
   await Promise.all(pals.map((p) => PALS[p]()));
   if (pals.includes("robo")) tintRobo(kit);
+  if (pals.includes("bitbug")) addNightBitbug(kit);
   return kit;
 }
 

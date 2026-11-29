@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import styles from "./grid.module.scss";
 import BlurFade from "../magic-ui/blur-fade";
 import { ProjectTile, MoreProjectsTile } from "@/components/cards";
 import { PROJECTS } from "@/data/projects";
-import { PERCH, loadPiixpal } from "@/lib/piixpal";
+import { BITBUG_NIGHT, PERCH, loadPiixpal } from "@/lib/piixpal";
 
 /**
  * /projects: same width and top edge as the home grid. Every project gets the same big
@@ -15,10 +16,13 @@ import { PERCH, loadPiixpal } from "@/lib/piixpal";
  * sitting on and it flies to the next or previous card, so you can chase it to the last project.
  * Bitbug, an (amber) piixpal beetle, crawls along the letters of the "More on GitHub" title
  * ([data-bug-home]): it hops across the spaces, runs off when your cursor gets close and flips
- * over when poked. A bug on GitHub, the strip's "1 open issue".
+ * over when poked. A bug on GitHub, the strip's "1 open issue". On the dark theme it switches to a
+ * night version whose legs and antennae are light, so its whole body shows.
  */
 const ProjectsGrid = () => {
   const [palsReady, setPalsReady] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const bug = resolvedTheme === "dark" ? BITBUG_NIGHT : "bitbug";
 
   useEffect(() => {
     let cancelled = false;
@@ -49,7 +53,7 @@ const ProjectsGrid = () => {
       {palsReady && (
         <>
           <piix-pal pal="pip" on="[data-perch]" do={PERCH} />
-          <piix-pal pal="bitbug" on="[data-bug-home]" hue={325} scale={2} />
+          <piix-pal key={bug} pal={bug} on="[data-bug-home]" hue={325} scale={2} />
         </>
       )}
     </div>
