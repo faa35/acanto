@@ -23,6 +23,7 @@ const PALS = {
   bumble: () => import("piixpal/c/bumble"),
   pip: () => import("piixpal/c/pip"),
   moss: () => import("piixpal/c/moss"),
+  robo: () => import("piixpal/c/robo"), // a sprite (inline <piix-sprite>), used for the chatbot
 };
 export type PalName = keyof typeof PALS;
 
@@ -460,10 +461,24 @@ export function loadPiixpalCore(): Promise<any> {
   return core;
 }
 
+/**
+ * The chatbot's robot comes in cool blue-grey and ignores the `color` attribute (its design has no
+ * recolourable parts), so its palette is warmed up to match the site: tan body, cream highlights,
+ * amber instead of lime. The red antenna light stays.
+ */
+function tintRobo(kit: any) {
+  const robo = kit?.FIGURES?.robo;
+  if (!robo?.palette || robo._siteTint) return;
+  robo.palette = { ...robo.palette, m: "#cdb08a", M: "#f1e4cc", y: "#d4a843" };
+  robo._cache = {};
+  robo._siteTint = true;
+}
+
 /** The engine plus the given pals (each is a 1–4 KB file that plugs into the engine). */
 export async function loadPiixpal(...pals: PalName[]) {
   const kit = await loadPiixpalCore();
   await Promise.all(pals.map((p) => PALS[p]()));
+  if (pals.includes("robo")) tintRobo(kit);
   return kit;
 }
 
@@ -475,6 +490,14 @@ declare global {
         text?: string;
         count?: number;
         scale?: number;
+      };
+      "piix-sprite": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+        name?: string;
+        size?: number;
+        scale?: number;
+        color?: string;
+        hue?: number;
+        render?: "pixel" | "voxel" | "dots";
       };
       "piix-pal": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
         pal?: string;
