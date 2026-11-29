@@ -15,16 +15,17 @@ My personal site: who I am, what I've built, and a few small toys.
 ## How it got here
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}}}%%
 flowchart TD
-    A["💡 Idea<br/>A portfolio that shows what I'm doing live:<br/>Discord, music, a map, an AI chat"] --> B["v1 website on Vercel<br/>Next.js + React"]
-    B --> C{"These need secret API keys.<br/>I thought Vercel could only host<br/>the website, not a backend."}
-    C --> D["Built my own Spring Boot backend<br/>on Render: acanto7.onrender.com"]
-    D --> E["Render's free plan falls asleep<br/>→ renderRunning.py pinged it every 40 s"]
-    E --> F["Journey Genie v2 was already on Render<br/>(and I was paying for it)<br/>→ added a hidden /api/details page there"]
-    F --> G["Problems:<br/>keys visible to anyone, slow wake-ups,<br/>local testing blocked (CORS)"]
-    G --> H["Found out Vercel runs backend code too<br/>(Next.js API routes)"]
-    H --> I["v2: everything on Vercel<br/>keys in environment variables, no Render"]
-    I --> J["Redesign, new pages, pixel critters,<br/>Pixel chatbot, GitHub graph"]
+    A["Idea: a portfolio that shows what I'm doing live"] --> B["v1 website on Vercel (Next.js + React)"]
+    B --> C["Needed secret API keys, and thought Vercel couldn't run a backend"]
+    C --> D["Built my own Spring Boot backend on Render (acanto7.onrender.com)"]
+    D --> E["Render's free plan sleeps, so renderRunning.py pinged it every 40 s"]
+    E --> F["Moved the keys to a hidden /api/details page on Journey Genie v2 (already on Render)"]
+    F --> G["Problems: keys visible to anyone, slow wake-ups, localhost blocked"]
+    G --> H["Found out Vercel runs backend code too (Next.js API routes)"]
+    H --> I["v2: everything on Vercel, keys in environment variables"]
+    I --> J["Redesign, new pages, pixel critters, Pixel chatbot, GitHub graph"]
 ```
 
 ### 1. The idea (Fall 2024)
@@ -74,13 +75,14 @@ Then I redesigned the whole site:
 ## How it works now
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 1000}}}%%
 flowchart LR
-    V["Visitor"] --> P["Website on Vercel<br/>(Next.js pages)"]
-    P --> R["API routes on Vercel<br/>🔒 keys stay here"]
-    R --> L["Last.fm<br/>(now playing)"]
-    R --> O["OpenAI<br/>(Pixel chatbot)"]
-    R --> G["GitHub<br/>(contribution graph)"]
-    P --> D["Lanyard<br/>(Discord status)"]
+    V["Visitor"] --> P["Website on Vercel"]
+    P --> R["API routes on Vercel (keys stay here)"]
+    R --> L["Last.fm: now playing"]
+    R --> O["OpenAI: Pixel chatbot"]
+    R --> G["GitHub: contribution graph"]
+    P --> D["Lanyard: Discord status"]
     P --> M["Google Maps 3D"]
 ```
 
@@ -88,8 +90,8 @@ flowchart LR
 
 | Part | What it is | Used now? |
 | --- | --- | --- |
-| `frontend/` | the website (pages, API routes, cards, chatbot) | ✅ yes, deployed on Vercel |
-| `src/`, `pom.xml`, `Dockerfile`, `mvnw`, `renderRunning.py` | the old Spring Boot backend from v1 (Render) | ❌ no, kept for history |
+| `frontend/` | the website (pages, API routes, cards, chatbot) | yes, deployed on Vercel |
+| `src/`, `pom.xml`, `Dockerfile`, `mvnw`, `renderRunning.py` | the old Spring Boot backend from v1 (Render) | no, kept for history |
 
 Both parts are on GitHub. The old backend's `/api/details` now only returns public info (no keys).
 
