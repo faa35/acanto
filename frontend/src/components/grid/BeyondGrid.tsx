@@ -1,15 +1,31 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import styles from "./grid.module.scss";
 import BlurFade from "../magic-ui/blur-fade";
 import { StoryTile } from "@/components/cards";
 import { OTHER_PROJECTS } from "@/data/projects";
+import { loadPiixpal } from "@/lib/piixpal";
 
 /**
  * /beyond-the-code: non-technical work (research, writing, storytelling).
  * Same width and top edge as the home grid; one wide card per project.
+ * Moss, a little piixpal mushroom, sits on the straight line below the cards (the footer's top
+ * border) reading its book; poke it three times and it gets annoyed.
  */
 const BeyondGrid = () => {
+  const [mossReady, setMossReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadPiixpal("moss")
+      .then(() => !cancelled && setMossReady(true))
+      .catch((error) => console.error("Could not load piixpal:", error));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className={styles.homeWrap}>
       <main className={styles.beyond}>
@@ -21,6 +37,7 @@ const BeyondGrid = () => {
           </div>
         ))}
       </main>
+      {mossReady && <piix-pal pal="moss" on="footer" edge="box" at={0.84} />}
     </div>
   );
 };

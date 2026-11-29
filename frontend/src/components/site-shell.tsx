@@ -212,7 +212,9 @@ export default function SiteShell({ children }: { children: ReactNode }) {
     <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-8 min-[1024px]:grid min-[1024px]:grid-cols-[180px_minmax(0,1fr)] min-[1024px]:gap-10 min-[1280px]:grid-cols-[220px_minmax(0,1fr)]">
       {/* sidebar (desktop) */}
       <aside className="hidden min-[1024px]:block">
-        <div className="sticky top-0 flex h-screen flex-col justify-between py-12">
+        {/* fixed to the screen: the name, links, theme switch and the background critters never scroll,
+            only the cards do (left is left to auto, so it sits exactly where its grid column is) */}
+        <div className="fixed top-0 flex h-screen w-[180px] flex-col justify-between py-12 min-[1280px]:w-[220px]">
           <div className="flex flex-col gap-5">
             <Brand />
             <NavLinks className="flex flex-col gap-3.5 pl-[38px]" />

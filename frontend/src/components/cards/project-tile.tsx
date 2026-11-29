@@ -40,7 +40,8 @@ export default function ProjectTile({ project }: { project: Project }) {
         className="flex h-full w-full flex-col gap-5 p-5 [container-type:inline-size] sm:p-6"
       >
         {/* ---------- screenshot (same shape on every tile, so a row always lines up) ---------- */}
-        <div className="relative aspect-[16/10] w-full shrink-0 border-2 border-[var(--border)] bg-[var(--panel)] p-[4px]">
+        {/* data-perch: Pip (the little bird on the projects page) sits on top of these frames */}
+        <div data-perch className="relative aspect-[16/10] w-full shrink-0 border-2 border-[var(--border)] bg-[var(--panel)] p-[4px]">
           <div className="relative h-full w-full overflow-hidden">
             <Image
               src={project.image}
