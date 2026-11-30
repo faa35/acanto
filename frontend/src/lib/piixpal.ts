@@ -5,7 +5,7 @@
  * (which includes <piix-crowd>) plus just the pals a card asks for, never the 133-component bundle.
  * The site's tweaks are applied once, right after the engine loads and before anything draws:
  *  - the crowd's colours are swapped for warm ones that match the site;
- *  - the crowd can spell text over several lines (see addMultilineSupport);
+ *  - the crowd spells the clock in tidy pixel digits, people shoulder to shoulder (see addPixelDigits);
  *  - pals stay visible on the dark theme (see styleLayer);
  *  - a calm "site-hover" movement for the background bees (see addHoverBehavior);
  *  - a card-to-card "site-perch" for Pip on the projects page (see addPerchBehavior).
@@ -30,84 +30,182 @@ export type PalName = keyof typeof PALS;
 type Point = [number, number];
 
 /**
- * piixpal's crowd only spells a single line, fitted to the stage width. This wraps its
- * word-layout step so text with line breaks is stacked line by line (centred) and fitted by the
- * letters' real edges, using the same sampling and agent assignment as the original. Single-line
- * text still goes to piixpal's own code, and if a future version changes these internals the patch
- * is skipped (it just spells one line). piixpal is pinned to 0.4.0 in package.json.
+ * The crowd clock's digits. piixpal spells text by drawing it with a font and sampling that on a
+ * coarse grid; at clock size that leaves holes (the "4" and "5" came out ragged) and spare people
+ * wandering about. For text made only of digits, ":" and line breaks, the crowd is laid out here
+ * instead: people stand shoulder to shoulder (12px apart, so there are no gaps) on a grid, digits are
+ * drawn 2 people thick (1 on small cards) and sized to fill the card, stretched tall, and there are
+ * exactly as many people as pixels.
  */
-function addMultilineSupport(Crowd: any) {
-  const proto = Crowd?.prototype;
-  if (!proto || typeof proto._targets !== "function" || proto._siuuMultiline) return;
+const DIGIT_TEXT = /^[0-9: \n]+$/;
+const CELL = 12; // a person is 14px wide with a 2px outline, so at 12px neighbours share an outline
+const DIGIT_SEGMENTS: Record<string, string> = {
+  // a top, b top right, c bottom right, d bottom, e bottom left, f top left, g middle
+  "0": "abcdef", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd",
+  "6": "afgcde", "7": "abc", "8": "abcdefg", "9": "abcdfg",
+};
+
+/** The pixels of one character as [row, col], in a w × h box with strokes t people thick. */
+function glyphCells(ch: string, w: number, h: number, t: number): Point[] {
+  const on = new Set<number>();
+  const fill = (r0: number, r1: number, c0: number, c1: number) => {
+    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) on.add(r * 100 + c);
+  };
+  const cut = (r: number, c: number) => on.delete(r * 100 + c);
+  const m = Math.floor((h - t) / 2); // first row of the middle bar
+
+  if (ch === ":") {
+    const r = Math.round(h * 0.3);
+    fill(r, r + t, 0, t);
+    fill(h - r - t, h - r, 0, t);
+  } else if (ch === "1") {
+    const x = Math.floor((w - 3 * t) / 2); // flag, stem and base, centred
+    fill(0, h, x + t, x + 2 * t);
+    fill(t, 2 * t, x, x + t);
+    fill(h - t, h, x, x + 3 * t);
+  } else if (DIGIT_SEGMENTS[ch]) {
+    const has = (s: string) => DIGIT_SEGMENTS[ch].includes(s);
+    if (has("a")) fill(0, t, 0, w);
+    if (has("g")) fill(m, m + t, ch === "3" ? Math.ceil(w / 3) : 0, w);
+    if (has("d")) fill(h - t, h, 0, w);
+    if (has("f")) fill(0, m + t, 0, t);
+    if (has("b")) fill(0, m + t, w - t, w);
+    if (has("e")) fill(m, h, 0, t);
+    if (has("c")) fill(m, h, w - t, w);
+    // round the elbows: where a bar turns into a side, the outermost pixel goes
+    if (has("a") && has("f")) cut(0, 0);
+    if (has("a") && has("b")) cut(0, w - 1);
+    if (has("d") && has("e") && ch !== "2") cut(h - 1, 0);
+    if (has("d") && has("c")) cut(h - 1, w - 1);
+    // and where the middle bar's side carries on only one way (the S of a 2, the bowl of a 5)
+    if (has("g") && ch !== "3") {
+      if (has("f") !== has("e")) cut(has("f") ? m + t - 1 : m, 0);
+      if (has("b") !== has("c")) cut(has("b") ? m + t - 1 : m, w - 1);
+    }
+  }
+  return Array.from(on, (k) => [Math.floor(k / 100), k % 100] as Point);
+}
+
+/** Where each person stands (their feet) to spell `text` in a W × H crowd. */
+function digitSpots(text: string, W: number, H: number): Point[] {
+  const lines = text.split("\n").slice(0, 3);
+  // room above for the label (and the people's heads), below for the hint, and at the sides
+  const top = 52;
+  const bottom = 36;
+  const side = 25;
+  const maxCols = Math.floor((W - 2 * side) / CELL) + 1;
+  const maxRows = Math.floor((H - top - bottom) / CELL) + 1;
+  const advance = (ch: string, w: number, t: number) => (ch === ":" ? t : w);
+  const lineCols = (line: string, w: number, t: number) =>
+    Array.from(line).reduce((n, ch, i) => n + advance(ch, w, t) + (i ? t : 0), 0);
+
+  // bold 2-person strokes if they fit, else 1; digits as tall as the card allows, about 2.2× as tall as wide
+  let fit = { t: 1, w: 3, h: 7, gap: 2 }; // a tiny card: squeezed (people overlap more)
+  for (const t of [2, 1]) {
+    const gap = t + 1; // empty rows between hours and minutes
+    const hMax = Math.floor((maxRows - (lines.length - 1) * gap) / lines.length);
+    const wFit = Math.min(
+      ...lines.map((l) => {
+        const chars = Array.from(l);
+        const digits = chars.filter((c) => c !== ":").length;
+        return Math.floor((maxCols - (chars.length - digits) * t - (chars.length - 1) * t) / Math.max(1, digits));
+      })
+    );
+    const w = Math.min(wFit, 9, Math.round(hMax / 2.2));
+    let h = Math.min(hMax, Math.floor(w * 2.6));
+    if ((h - t) % 2) h--; // keeps the middle bar centred
+    if (w >= (t === 2 ? 6 : 3) && h >= (t === 2 ? 11 : 7)) {
+      fit = { t, w, h, gap };
+      break;
+    }
+  }
+  const { t, w, h, gap } = fit;
+  const cols = Math.max(...lines.map((l) => lineCols(l, w, t)));
+  const rows = lines.length * h + (lines.length - 1) * gap;
+  const cell = Math.min(CELL, (W - 2 * side) / Math.max(1, cols - 1), (H - top - bottom) / Math.max(1, rows - 1));
+  const ox = (W - (cols - 1) * cell) / 2;
+  const oy = top + (H - top - bottom - (rows - 1) * cell) / 2;
+
+  const spots: Point[] = [];
+  lines.forEach((line, li) => {
+    let col = (cols - lineCols(line, w, t)) / 2;
+    for (const ch of Array.from(line)) {
+      for (const [r, c] of glyphCells(ch, w, h, t)) spots.push([ox + (col + c) * cell, oy + (li * (h + gap) + r) * cell]);
+      col += advance(ch, w, t) + t;
+    }
+  });
+  return spots;
+}
+
+function addPixelDigits(kit: any) {
+  const proto = kit?.PiixCrowdElement?.prototype;
+  if (!proto || typeof proto._targets !== "function" || typeof proto._new !== "function" || proto._siteDigits) return;
   const original = proto._targets;
 
   proto._targets = function (this: any) {
     const text: string = this.getAttribute("text") || "";
-    if (!text.includes("\n") || this.mode !== "form" || !this._W || !Array.isArray(this._agents)) {
+    if (!DIGIT_TEXT.test(text) || this.mode !== "form" || !this._W || !Array.isArray(this._agents)) {
       return original.call(this);
     }
-    this._agents.forEach((a: any) => {
-      a.tx = a.ty = null;
-    });
+    const spots = digitSpots(text, this._W, this._H);
+    if (!spots.length) return original.call(this);
+    const agents: any[] = this._agents;
 
-    const lines = text.split("\n").slice(0, 8);
-    const size = 40;
-    const lineH = Math.ceil(size * 0.85); // tight lines: the letters are fitted by their real edges below
-    const font = `900 ${size}px ${getComputedStyle(this).fontFamily || "sans-serif"}`;
-    const cv = document.createElement("canvas");
-    const g = cv.getContext("2d", { willReadFrequently: true });
-    if (!g) return original.call(this);
-    g.font = font;
-    const width = Math.ceil(Math.max(...lines.map((l) => g.measureText(l).width))) + 4;
-    cv.width = width;
-    cv.height = lineH * lines.length;
-    g.font = font;
-    g.textBaseline = "top";
-    g.textAlign = "center";
-    lines.forEach((l, i) => g.fillText(l, width / 2, 2 + i * lineH));
-
-    // sample the letters into points, as fine as needed to give (almost) every agent a spot
-    const data = g.getImageData(0, 0, cv.width, cv.height).data;
-    const sample = (step: number) => {
-      const pts: Point[] = [];
-      for (let y = 0; y < cv.height; y += step)
-        for (let x = 0; x < cv.width; x += step) if (data[(y * cv.width + x) * 4 + 3] > 120) pts.push([x, y]);
-      return pts;
-    };
-    let pts: Point[] = [];
-    for (let step = 8; step >= 1; step--) {
-      pts = sample(step);
-      if (pts.length >= this._agents.length * 0.92) break;
+    // one person per pixel: newcomers drop in from above...
+    while (agents.length < spots.length) {
+      const a = this._new(20 + Math.random() * (this._W - 40), 60 + Math.random() * (this._H - 100), 240);
+      a.vz = -50;
+      agents.push(a);
     }
-    if (!pts.length) return original.call(this);
-
-    // fit the letters' actual edges into the stage, leaving room at the top for the sprites'
-    // heads and at the bottom for the hint, then hand out spots left to right
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const [x, y] of pts) {
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-    const top = 28;
-    const bottom = 40;
-    const bw = maxX - minX + 1;
-    const bh = maxY - minY + 1;
-    const k = Math.min((this._W - 40) / bw, (this._H - top - bottom) / bh);
-    const ox = (this._W - bw * k) / 2 - minX * k;
-    const oy = top + (this._H - top - bottom - bh * k) / 2 - minY * k;
-    const spots = pts.map(([x, y]) => [ox + x * k, oy + y * k] as Point).sort((a, b) => a[0] - b[0]);
-    const agents = this._agents.slice().sort((a: any, b: any) => a.x - b.x);
-    agents.forEach((a: any, i: number) => {
-      const s = spots[Math.floor((i * spots.length) / agents.length)];
-      if (s && i < spots.length) {
-        a.tx = s[0];
-        a.ty = s[1];
+    // ...people already standing on a pixel that stays lit keep it (so only the digit that changed
+    // rearranges), and every other pixel takes the nearest person still free
+    const owner: (number | undefined)[] = new Array(spots.length);
+    const busy = new Set<number>();
+    const key = (x: number, y: number) => `${Math.round(x)},${Math.round(y)}`;
+    const spotAt = new Map(spots.map(([x, y], j) => [key(x, y), j]));
+    agents.forEach((a, i) => {
+      if (a.tx == null) return;
+      const j = spotAt.get(key(a.tx, a.ty));
+      if (j !== undefined && owner[j] === undefined) {
+        owner[j] = i;
+        busy.add(i);
       }
     });
+    spots.forEach(([x, y], j) => {
+      if (owner[j] !== undefined) return;
+      let best = -1;
+      let bestD = Infinity;
+      agents.forEach((a, i) => {
+        if (busy.has(i)) return;
+        const d = (a.x - x) ** 2 + (a.y - y) ** 2;
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      });
+      owner[j] = best;
+      busy.add(best);
+    });
+
+    // spare people (the new time needs fewer pixels) vanish in a puff of dust
+    const snap = kit.reduced?.(); // reduced motion: nobody walks, so put everyone straight in place
+    const kept: any[] = [];
+    agents.forEach((a) => (a.tx = a.ty = null));
+    spots.forEach(([x, y], j) => {
+      const a = agents[owner[j] as number];
+      a.tx = x;
+      a.ty = y;
+      if (snap) {
+        a.x = x;
+        a.y = y;
+        a.z = 0;
+      }
+      kept.push(a);
+    });
+    agents.forEach((a) => a.tx == null && this._fx?.push({ x: a.x, y: a.y, t: 0, k: "dust" }));
+    agents.splice(0, agents.length, ...kept);
   };
-  proto._siuuMultiline = true;
+  proto._siteDigits = true;
 }
 
 /**
@@ -448,7 +546,7 @@ export function loadPiixpalCore(): Promise<any> {
       // recolour the crowd before it draws (falls back to piixpal's own colours if this ever changes)
       const colors: string[] | undefined = kit?.CROWD_COLORS;
       if (Array.isArray(colors) && colors.length) colors.splice(0, colors.length, ...CROWD_PALETTE);
-      addMultilineSupport(kit?.PiixCrowdElement);
+      addPixelDigits(kit);
       styleLayer(kit);
       addHoverBehavior(kit);
       addPerchBehavior(kit);
