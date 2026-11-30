@@ -27,14 +27,14 @@ function useBurnabyTime() {
 }
 
 /**
- * A clock made of people: a piixpal crowd spells the current time in Burnaby, in the site's
- * pixel font. When the minute changes they walk over and rearrange into the new time.
+ * A clock made of people: a piixpal crowd spells the current time in Burnaby in big pixel digits,
+ * people shoulder to shoulder, one per pixel (the layout lives in lib/piixpal.ts). When the minute changes, only the digit
+ * that changed rearranges: people walk to the new pixels, newcomers drop in, spares vanish.
  * Hover and they swarm the cursor; leave and they go back to being a clock. Grab one and throw it,
  * or click the floor to knock them flying. (Loading + the site's tweaks live in lib/piixpal.ts.)
  */
 const CrowdCard = () => {
   const boxRef = useRef<HTMLDivElement>(null);
-  const crowdRef = useRef<HTMLElement>(null);
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<"form" | "swarm">("form");
   const [tall, setTall] = useState(true);
@@ -50,25 +50,19 @@ const CrowdCard = () => {
     };
   }, []);
 
-  // tall card (desktop): hours over minutes; wide or square card (tablet / phones): one line
+  // tall or square card (desktop, tablet): hours over minutes, which gives the biggest digits; wide card (phones): one line
   useEffect(() => {
     const box = boxRef.current;
     if (!box) return;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setTall(height > width * 1.15);
+      setTall(height > width * 0.85);
     });
     ro.observe(box);
     return () => ro.disconnect();
   }, []);
 
   const text = time ? (tall ? `${time.h}\n${time.m}` : `${time.h}:${time.m}`) : "";
-
-  // the digits are laid out with the page font: redo them once the pixel font has loaded
-  useEffect(() => {
-    if (!ready || !text) return;
-    document.fonts?.ready.then(() => crowdRef.current?.setAttribute("text", text));
-  }, [ready, text]);
 
   const onEnter = (e: PointerEvent) => {
     if (e.pointerType !== "touch") setMode("swarm");
@@ -79,14 +73,13 @@ const CrowdCard = () => {
       <div ref={boxRef} className="relative h-full w-full" onPointerEnter={onEnter} onPointerLeave={() => setMode("form")}>
         {ready && time && (
           <piix-crowd
-            ref={crowdRef}
             mode={mode}
             text={text}
-            count={tall ? 150 : 110}
+            count={200} // a starting crowd: it grows or shrinks to exactly one person per pixel of the time
             scale={2}
             aria-label={`The time in Burnaby, ${time.h}:${time.m} ${time.period}, made of tiny pixel people`}
             // pan-y: on phones a swipe that starts on the crowd still scrolls the page
-            style={{ position: "absolute", inset: 0, height: "100%", fontFamily: "var(--font-pixel)", touchAction: "pan-y" }}
+            style={{ position: "absolute", inset: 0, height: "100%", touchAction: "pan-y" }}
           />
         )}
         <p className="pointer-events-none absolute left-5 top-4 text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
