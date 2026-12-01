@@ -69,7 +69,7 @@ Code: https://github.com/faa35/journey-genie
 
 ### Personal portfolio (this website)
 
-Personal project, started October 2024. A creative portfolio with live data: what he's listening to (Last.fm), his Discord status (Lanyard), a 3D map of SFU (Google Maps), little pixel creatures (piixpal), and this AI chatbot (OpenAI).
+Personal project, started October 2024. A creative portfolio with live data: what he's listening to (Spotify), his Discord status (Lanyard), a 3D map of SFU (Google Maps), little pixel creatures (piixpal), and this AI chatbot (OpenAI).
 Tech: Next.js, React, TypeScript, Tailwind CSS, deployed on Vercel. The first version had a Java Spring Boot backend on Render; it now runs entirely on Next.js API routes.
 Code: https://github.com/faa35/acanto
 
@@ -113,7 +113,7 @@ Link: https://storymaps.arcgis.com/stories/0b571550b7c54ea5a4ad96a2e879acf9
 ## Interests
 
 - Football: a big Cristiano Ronaldo fan (that's where "Siuuu" comes from).
-- Music: his current and recently played songs show up live on the home page through Last.fm.
+- Music: his current and recently played songs show up live on the home page, straight from Spotify.
 - Building playful, polished web experiences, and AI.
 
 ## About this chatbot

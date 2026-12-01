@@ -23,7 +23,7 @@ export const PROJECTS: Project[] = [
     name: "Personal Portfolio",
     image: "/projects/portfolio.png",
     link: "https://github.com/faa35/acanto",
-    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel", "Last.fm API", "Google Maps API", "Lanyard API", "OpenAI API"],
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel", "Spotify Web API", "Google Maps API", "Lanyard API", "OpenAI API"],
   },
   {
     slug: "journey-genie",
