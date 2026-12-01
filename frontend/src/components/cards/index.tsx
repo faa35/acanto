@@ -5,7 +5,7 @@ export { default as ResumeCard } from "./resume-card";
 export { default as IconCard, GithubCard } from "./icon-card";
 export { default as ToolsCard } from "./stack-card";
 export { default as ProjectsCard } from "./projects-card";
-export { default as LastfmCard } from "./lastfm";
+export { default as SpotifyCard } from "./spotify-card";
 export { default as AboutCard } from "./about-card";
 export { default as DiscordCard } from "./disord-card";
 export { default as TextMarqueeCard } from "./text-marquee-card";

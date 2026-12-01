@@ -1,7 +1,7 @@
 "use client";
 
 import CardWrapper from "@/components/cards/card-wrapper";
-import React, { CSSProperties, useEffect, useState } from "react";
+import React, { CSSProperties, useEffect, useRef, useState } from "react";
 import cn from "classnames";
 import { FaSpotify } from "react-icons/fa";
 import { useActive } from "@/lib/use-active";
@@ -15,6 +15,8 @@ interface Song {
   trackUrl: string;
   isNowPlaying: boolean;
   playedAt: number | null;
+  durationMs: number | null; // only for the song playing right now
+  startedAt: number | null; // when it started (ms), so the bar can move on its own between checks
 }
 
 function timeAgo(ts: number) {
@@ -48,33 +50,103 @@ function Equalizer({ playing, green }: { playing: boolean; green: boolean }) {
   );
 }
 
-const LastfmCard = () => {
+const clock = (ms: number) => {
+  const s = Math.floor(ms / 1000);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; // 00:47
+};
+
+/**
+ * How far into the song: 00:47 ━━━━──── 02:33, like Spotify's own bar. It works the position out from
+ * when the song started, so it moves every second without asking the server. Once the song should
+ * have ended it asks for the next one (again every few seconds until Spotify has moved on), and a
+ * repeat or a skip just jumps the bar to the new spot.
+ */
+function ProgressBar({ startedAt, durationMs, green, onEnd }: { startedAt: number; durationMs: number; green: boolean; onEnd: () => void }) {
+  const [now, setNow] = useState(() => Date.now());
+  const lastAsked = useRef(0);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const elapsed = Math.min(durationMs, Math.max(0, now - startedAt));
+  useEffect(() => {
+    if (now - startedAt > durationMs + 1500 && now - lastAsked.current > 4000) {
+      lastAsked.current = now;
+      onEnd();
+    }
+  }, [now, startedAt, durationMs, onEnd]);
+
+  const pct = (elapsed / durationMs) * 100;
+  return (
+    // on wide cards the bar also uses the space kept free under the Spotify logo (the text column's right padding)
+    <div className="-mr-10 mt-4 flex items-center gap-2.5 text-[11px] tabular-nums text-[var(--muted)] [@container(min-height:360px)]:mr-0">
+      <span>{clock(elapsed)}</span>
+      <div
+        role="progressbar"
+        aria-label="Song progress"
+        aria-valuemin={0}
+        aria-valuemax={Math.round(durationMs / 1000)}
+        aria-valuenow={Math.round(elapsed / 1000)}
+        aria-valuetext={`${clock(elapsed)} of ${clock(durationMs)}`}
+        className="relative h-[3px] flex-1 bg-[var(--border)]"
+      >
+        <div
+          className={cn("absolute inset-y-0 left-0", green ? "bg-[#1db954]" : "bg-[var(--text)]")}
+          style={{ width: `${pct}%`, transition: "width 1s linear, background-color .3s" }}
+        />
+        {/* a little square knob on hover, like Spotify's */}
+        <span
+          className={cn(
+            "absolute top-1/2 h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 bg-[var(--text)]",
+            green ? "opacity-100" : "opacity-0"
+          )}
+          style={{ left: `${pct}%`, transition: "left 1s linear, opacity .3s" }}
+        />
+      </div>
+      <span>{clock(durationMs)}</span>
+    </div>
+  );
+}
+
+/**
+ * What Fardin is listening to, straight from Spotify: the song playing now, or the last one played.
+ * Checks every 20 seconds while the tab is open (and right away when you come back to it).
+ * While a song is playing, a progress bar shows how far into it he is.
+ * The Spotify keys stay on the server: see src/app/api/spotify/route.ts
+ */
+const SpotifyCard = () => {
   const { ref, active, handlers } = useActive<HTMLDivElement>();
-  const [username, setUsername] = useState("acanto7");
+  const [profileUrl, setProfileUrl] = useState("https://open.spotify.com");
   const [song, setSong] = useState<Song | null>(null);
   const [failed, setFailed] = useState(false);
+  const reload = useRef(() => {});
 
   useEffect(() => {
     let cancelled = false;
-    // Key stays on the server: see src/app/api/lastfm/route.ts
-    const load = () =>
-      fetch("/api/lastfm")
+    const load = () => {
+      if (document.hidden) return; // no point asking while nobody's looking
+      fetch("/api/spotify")
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then((data) => {
           if (cancelled) return;
-          setUsername(data.username);
+          if (data.profileUrl) setProfileUrl(data.profileUrl);
           if (data.track) setSong(data.track);
           setFailed(false);
         })
         .catch((error) => {
-          console.error("Error fetching Last.fm data:", error);
+          console.error("Error fetching Spotify data:", error);
           if (!cancelled) setFailed(true);
         });
+    };
+    reload.current = load;
     load();
-    const id = setInterval(load, 60_000);
+    const id = setInterval(load, 20_000);
+    document.addEventListener("visibilitychange", load);
     return () => {
       cancelled = true;
       clearInterval(id);
+      document.removeEventListener("visibilitychange", load);
     };
   }, []);
 
@@ -127,6 +199,16 @@ const LastfmCard = () => {
                     on <span className="text-[var(--text)]">{song.albumName}</span>
                   </p>
                 )}
+                {/* only while a song is playing right now, not for "Last played" */}
+                {song.isNowPlaying && song.durationMs && song.startedAt && (
+                  <ProgressBar
+                    key={song.trackUrl}
+                    startedAt={song.startedAt}
+                    durationMs={song.durationMs}
+                    green={active}
+                    onEnd={() => reload.current()}
+                  />
+                )}
               </>
             ) : failed ? (
               <p className="font-serif text-[22px] leading-tight text-[var(--text)]">Music is taking a break</p>
@@ -141,11 +223,11 @@ const LastfmCard = () => {
 
           {/* ---------- Spotify logo (top-right) ---------- */}
           <a
-            href={`https://www.last.fm/user/${username}`}
+            href={profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            title="Open my Last.fm"
-            aria-label="Open my Last.fm"
+            title="Open my Spotify"
+            aria-label="Open my Spotify"
             className={cn(
               "absolute right-4 top-4 z-[3] flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300",
               active ? "bg-black text-[#1DB954]" : "bg-[var(--chip)] text-[var(--chip-fg)]"
@@ -164,4 +246,4 @@ const LastfmCard = () => {
   );
 };
 
-export default LastfmCard;
+export default SpotifyCard;

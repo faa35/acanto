@@ -5,7 +5,7 @@ import styles from "./grid.module.scss";
 import BlurFade from "../magic-ui/blur-fade";
 import {
 	DiscordCard,
-	LastfmCard,
+	SpotifyCard,
 	AboutCard,
 	MapCard,
 	ResumeCard,
@@ -24,7 +24,7 @@ const TILES: { area: string; delay: number; node: ReactNode }[] = [
 	{ area: "discord", delay: 0.14, node: <DiscordCard /> },
 	{ area: "map", delay: 0.18, node: <MapCard /> },
 	{ area: "empty2", delay: 0.22, node: <CrowdCard /> },
-	{ area: "spotify", delay: 0.26, node: <LastfmCard /> },
+	{ area: "spotify", delay: 0.26, node: <SpotifyCard /> },
 	{ area: "linkedin", delay: 0.3, node: <IconCard title="Linkedin" link="https://www.linkedin.com/in/fardin-abdulla/" /> },
 	{ area: "github", delay: 0.34, node: <GithubCard link="https://github.com/faa35" /> },
 	{ area: "tools", delay: 0.38, node: <ToolsCard /> },
