@@ -181,6 +181,59 @@ a {
   }
 }
 
+/* Discord avatar while I'm on Spotify: headphones on, head nodding to the beat, notes floating off */
+.vibing {
+  transform-origin: 50% 85%;
+  animation: vibe 1.3s ease-in-out infinite;
+}
+
+@keyframes vibe {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(2px) rotate(-4deg);
+  }
+  75% {
+    transform: translateY(2px) rotate(4deg);
+  }
+}
+
+.vibe-note {
+  position: absolute;
+  opacity: 0;
+  animation: vibe-note 2.6s ease-out infinite;
+}
+
+@keyframes vibe-note {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(2px, -6px) rotate(-6deg) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, -30px) rotate(10deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vibing {
+    animation: none;
+  }
+  .vibe-note {
+    display: none;
+  }
+}
+
 .marquee-mask {
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);

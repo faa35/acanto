@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import cn from "classnames";
 import { FaDiscord } from "react-icons/fa";
 import { useActive, useNearViewport } from "@/lib/use-active";
+import { Headphones, VibeNotes } from "./headphones";
 
 /* ------------------------------------------------------------------ */
 /* Config + snapshot of the profile (so the card paints instantly and */
@@ -39,15 +40,13 @@ const SNAPSHOT = {
 
 type Badge = { id: string; icon: string; description?: string };
 
-// The first four aren't exposed by any public API, so they ship as local images.
-const EXTRA_BADGES: Badge[] = [
-  { id: "extra-1", icon: "/discord/badge-extra-1.png" },
-  { id: "extra-2", icon: "/discord/badge-extra-2.png" },
-  { id: "extra-3", icon: "/discord/badge-extra-3.png" },
-  { id: "extra-4", icon: "/discord/badge-extra-4.png" },
-];
-
+// My badges, with local copies of their icons so the card shows them straight away.
+// dcdn.dstn.to then sends the live list (a badge not in here uses Discord's own icon).
 const KNOWN_BADGES: Badge[] = [
+  { id: "account_age", description: "Account Age", icon: "/discord/badge-account-age.png" },
+  { id: "game_time", description: "Game Time", icon: "/discord/badge-game-time.png" },
+  { id: "streaming", description: "Streaming", icon: "/discord/badge-streaming.png" },
+  { id: "game_variety", description: "Game Variety", icon: "/discord/badge-game-variety.png" },
   { id: "hypesquad_house_1", description: "HypeSquad Bravery", icon: "/discord/badge-hypesquad-bravery.png" },
   { id: "legacy_username", description: "Originally known as cr7#9824", icon: "/discord/badge-legacy-username.png" },
   { id: "quest_completed", description: "Completed a Quest", icon: "/discord/badge-quest.png" },
@@ -231,6 +230,17 @@ function Controller({ className }: { className?: string }) {
   );
 }
 
+/** Two beamed notes (♫), shown instead of the controller when all I'm doing is listening to music. */
+function MusicNote({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <ellipse cx="6.3" cy="18" rx="3" ry="2.3" transform="rotate(-20 6.3 18)" />
+      <ellipse cx="17.3" cy="15.4" rx="3" ry="2.3" transform="rotate(-20 17.3 15.4)" />
+      <path d="M7.8 17.6V6.2L20 3.5v11.9h-1.6V6.4L9.4 8.4v9.2Z" />
+    </svg>
+  );
+}
+
 function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("px-2.5 py-2", className)} style={{ background: C.panel }}>
@@ -259,7 +269,7 @@ const DiscordCard = () => {
     activities: [],
     spotify: null,
   });
-  const [badges, setBadges] = useState<Badge[]>([...EXTRA_BADGES, ...KNOWN_BADGES]);
+  const [badges, setBadges] = useState<Badge[]>(KNOWN_BADGES);
   const [now, setNow] = useState(() => Date.now());
   const [showAllBadges, setShowAllBadges] = useState(false);
 
@@ -320,14 +330,16 @@ const DiscordCard = () => {
       .then((p) => {
         if (!p) return;
         if (Array.isArray(p.badges) && p.badges.length) {
-          setBadges([
-            ...EXTRA_BADGES,
-            ...p.badges.map((b: Badge) => ({
-              id: b.id,
-              description: b.description,
-              icon: LOCAL_BADGE_ICONS[b.id] ?? `https://cdn.discordapp.com/badge-icons/${b.icon}.png`,
-            })),
-          ]);
+          const seen = new Set<string>(); // each badge once
+          setBadges(
+            p.badges
+              .filter((b: Badge) => !seen.has(b.id) && seen.add(b.id))
+              .map((b: Badge) => ({
+                id: b.id,
+                description: b.description,
+                icon: LOCAL_BADGE_ICONS[b.id] ?? `https://cdn.discordapp.com/badge-icons/${b.icon}.png`,
+              }))
+          );
         }
       })
       .catch(() => {});
@@ -342,6 +354,7 @@ const DiscordCard = () => {
   }, [presence.activities]);
 
   const isSpotify = activity?.name === "Spotify" && presence.spotify;
+  const listening = !!presence.spotify; // on Spotify right now (even while also in a game or an app)
   const start = isSpotify ? presence.spotify!.timestamps.start : activity?.timestamps?.start;
 
   useEffect(() => {
@@ -422,10 +435,15 @@ const DiscordCard = () => {
         </a>
       </div>
 
-      {/* ---------- avatar + decoration ---------- */}
-      <div className="absolute left-[10px] top-[24px] z-20">
-        <div className="relative h-[80px] w-[80px] rounded-full p-[4px]" style={{ background: C.bg }}>
-          <img src={presence.avatar} alt="Discord avatar" className="media-muted h-[72px] w-[72px] rounded-full object-cover" />
+      {/* ---------- avatar + decoration (headphones on and nodding along while I'm on Spotify) ---------- */}
+      {/* (above the profile effect while listening, so the lily pads don't hide the headband) */}
+      <div className={cn("absolute left-[10px] top-[24px]", listening ? "z-[26]" : "z-20")}>
+        <div className={cn("relative h-[80px] w-[80px] rounded-full p-[4px]", listening && "vibing")} style={{ background: C.bg }}>
+          <img
+            src={presence.avatar}
+            alt={listening ? "Discord avatar, wearing headphones" : "Discord avatar"}
+            className="media-muted h-[72px] w-[72px] rounded-full object-cover"
+          />
           {presence.decoration && (
             <img
               src={active && presence.decorationAnimated ? presence.decorationAnimated : presence.decoration}
@@ -434,8 +452,10 @@ const DiscordCard = () => {
               className="media-muted pointer-events-none absolute left-1/2 top-1/2 h-[86px] w-[86px] max-w-none -translate-x-1/2 -translate-y-1/2"
             />
           )}
+          {listening && <Headphones />}
           <StatusDot status={presence.status} />
         </div>
+        {listening && <VibeNotes />}
       </div>
 
       {/* custom status bubble (only when one is set) */}
@@ -530,7 +550,8 @@ const DiscordCard = () => {
             </p>
             {activity && start ? (
               <p className="flex items-center gap-1 font-mono text-[12px] font-semibold leading-[14px]" style={{ color: C.time }}>
-                <Controller className="h-3 w-3" />
+                {/* Spotify only shows here when no game or app is open, so the note means "just listening" */}
+                {isSpotify ? <MusicNote className="h-3 w-3" /> : <Controller className="h-3 w-3" />}
                 {formatElapsed(now - start)}
               </p>
             ) : (
