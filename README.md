@@ -177,6 +177,25 @@ On Vercel, add the same variables in **Project → Settings → Environment Vari
 
 If the card ever says "Music is taking a break", check that Premium is active, or run step 4 again.
 
+### Test it on your phone locally
+
+Check the local site on a real phone before pushing (touch, small screen).
+
+![Run ipconfig, copy the Wi-Fi IPv4 address, and use it instead of localhost](docs/test-on-phone.webp)
+
+1. Put the laptop and the phone on the **same Wi-Fi**.
+2. Run `npm run dev` in `frontend/`.
+3. Run `ipconfig` and copy the **IPv4 Address** under **Wireless LAN adapter Wi-Fi**.
+4. On the phone, open that address with `:3000`, for example `http://192.168.1.250:3000`.
+
+If it doesn't open:
+
+- In Windows, set that Wi-Fi to **Private** (Settings → Network & internet → Wi-Fi), or allow Node.js through the firewall.
+- Try `npm run dev -- -H 0.0.0.0`.
+- University Wi-Fi often blocks this. Use your phone's hotspot instead, or VS Code's **Ports** tab → **Forward a Port** → `3000`.
+
+The address changes on every network, so check `ipconfig` each time. The 3D map stays blank here, because its key only allows the live site and `localhost`.
+
 ## Update my info
 
 - What the chatbot knows: `frontend/src/data/about-me.md`

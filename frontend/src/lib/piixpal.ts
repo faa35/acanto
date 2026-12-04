@@ -7,6 +7,7 @@
  *  - the crowd's colours are swapped for warm ones that match the site;
  *  - the crowd spells the clock in tidy pixel digits, people shoulder to shoulder (see addPixelDigits);
  *  - pals stay visible on the dark theme (see styleLayer);
+ *  - a lifted finger stops counting as a pointer, so the clock heals after a touch (see forgetLiftedFinger);
  *  - a calm "site-hover" movement for the background bees (see addHoverBehavior);
  *  - a card-to-card "site-perch" for Pip on the projects page (see addPerchBehavior).
  */
@@ -206,6 +207,28 @@ function addPixelDigits(kit: any) {
     agents.splice(0, agents.length, ...kept);
   };
   proto._siteDigits = true;
+}
+
+/**
+ * Phones: piixpal keeps one pointer position for the whole page, and when a finger lifts it only
+ * notes "not down" and keeps the spot. The crowd clock steps aside from the pointer, so everyone
+ * near the last touch was pushed out of their digit for good, and the clock also broke apart when it
+ * scrolled under a spot tapped earlier (issue #11). So when a touch ends, or turns into a scroll,
+ * the pointer is moved far away, the same as when a mouse leaves the page. Mice are left alone.
+ */
+let liftedFingerFix = false;
+function forgetLiftedFinger(kit: any) {
+  const ptr = kit?.ptr;
+  if (!ptr || liftedFingerFix) return;
+  liftedFingerFix = true;
+  const forget = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") return;
+    ptr.down = false;
+    ptr.cx = ptr.cy = -1e5;
+  };
+  // added after piixpal's own listeners, so this runs last
+  addEventListener("pointerup", forget, { passive: true });
+  addEventListener("pointercancel", forget, { passive: true });
 }
 
 /**
@@ -548,6 +571,7 @@ export function loadPiixpalCore(): Promise<any> {
       if (Array.isArray(colors) && colors.length) colors.splice(0, colors.length, ...CROWD_PALETTE);
       addPixelDigits(kit);
       styleLayer(kit);
+      forgetLiftedFinger(kit);
       addHoverBehavior(kit);
       addPerchBehavior(kit);
       return kit;
